@@ -298,10 +298,26 @@ button{cursor:pointer;border:none;background:none;}
 .switch.off::after{right:20px;}
 .time-pick{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:5px;padding:6px 12px;font-size:13px;}
 .time-pick input{border:none;width:70px;font-size:15px;font-weight:600;color:var(--primary);}
-.dept-tree{border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-size:12px;line-height:2;}
-.dept-tree .d1{font-weight:600;}
-.dept-tree .d2{padding-left:20px;color:var(--text2);}
-.dept-tree .d2::before{content:"└ ";}
+.po-tree{border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-size:12px;line-height:1.8;max-height:360px;overflow:auto;}
+.po-admin{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600;color:var(--text);padding:5px 0;}
+.po-admin input{accent-color:var(--primary);cursor:pointer;}
+.po-scope{font-weight:400;color:var(--text3);font-size:11px;background:#f5f7fa;padding:0 7px;border-radius:9px;}
+.po-lv1{padding-left:0;}
+.po-lv2{padding-left:24px;}
+.po-lv3{padding-left:48px;}
+.po-root{display:inline-flex;align-items:center;gap:6px;background:var(--primary);color:#fff;padding:3px 10px;border-radius:5px;font-weight:600;margin:1px 0 3px;cursor:pointer;}
+.po-root .ar{font-size:9px;}
+.po-branch{padding-left:14px;border-left:1px solid #d9e8ff;margin-left:8px;}
+.po-node{display:inline-flex;align-items:center;gap:6px;padding:1px 6px;cursor:pointer;color:var(--text2);border-radius:3px;}
+.po-node:hover{background:var(--primary-bg);color:var(--primary);}
+.po-node .ar{display:inline-block;width:11px;color:var(--text3);font-size:9px;transition:transform .2s;}
+.po-node.open>.ar{transform:rotate(90deg);}
+.po-folder{color:#4a90ff;font-size:14px;}
+.po-kids{display:none;padding-left:16px;}
+.po-node.open>.po-kids{display:block;}
+.po-person{padding:1px 6px 1px 28px;color:var(--text2);}
+.po-person.hit{color:var(--primary);font-weight:600;}
+.po-person input{accent-color:var(--primary);cursor:pointer;}
 .phone-preview{background:#f7f8fa;border-radius:10px;padding:14px;min-height:520px;}
 .phone-mock{background:#fff;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.08);padding:12px;max-width:320px;margin:0 auto;}
 .phone-mock .ph-head{text-align:center;font-size:11px;color:var(--text3);padding:6px 0 12px;}
@@ -400,7 +416,7 @@ button{cursor:pointer;border:none;background:none;}
             </div>
             <div class="conv-list" id="convList">
               <div class="conv-item active" onclick="switchConv(this,'new')"><span class="ci">💬</span>新的对话</div>
-              <div class="conv-item" onclick="switchConv(this,'sd')"><span class="ci">💬</span>上周山东新能源未实名</div>
+              <div class="conv-item" onclick="switchConv(this,'sd')"><span class="ci">💬</span>上周山东汽车未实名</div>
               <div class="conv-item" onclick="switchConv(this,'sms')"><span class="ci">💬</span>环卫车短信催办</div>
               <div class="conv-item" onclick="switchConv(this,'iccid')"><span class="ci">💬</span>ICCID 单卡查询</div>
             </div>
@@ -431,9 +447,10 @@ button{cursor:pointer;border:none;background:none;}
                     <div class="greet">你好，我是<span class="hl">实名推进小助手</span> 👋 可以帮你查待实名明细、核对单卡实名状态、发起催办。<br>下面是一些常见问题，点一下就能问我：</div>
                     <div class="prompt-label">问答提示词（点击直接提问）</div>
                     <div class="prompt-chips">
-                      <div class="prompt-chip" onclick="sendQuick('查一下上周山东区域新能源没实名的')">查一下上周山东区域新能源没实名的</div>
+                      <div class="prompt-chip" onclick="sendQuick('查一下上周山东区域汽车没实名的')">查一下上周山东区域汽车没实名的</div>
                       <div class="prompt-chip" onclick="sendQuick('环卫车里短信推了3次还没办的有哪些')">环卫车里短信推了 3 次还没办的有哪些</div>
                       <div class="prompt-chip" onclick="sendQuick('导出本月大客户待实名明细')">导出本月大客户待实名明细</div>
+                      <div class="prompt-chip" onclick="sendQuick('查一下上一自然月实销确认至今未实名的')">查一下上一自然月实销确认至今未实名的</div>
                       <div class="prompt-chip" onclick="sendQuick('查一下 ICCID 898604293620C0000970 实名了没')">ICCID 898604…0970 实名了没</div>
                       <div class="prompt-chip" onclick="sendQuick('催办一下山东区域')">催办一下山东区域</div>
                     </div>
@@ -450,24 +467,24 @@ button{cursor:pointer;border:none;background:none;}
                     <div class="s">推送时间 08:00:03 · 接收人：各产业管理员（按产业权限隔离）</div>
                   </div>
                   <div class="push-card-body">
-                    <div class="stat-grid">
+                    <div class="stat-grid" style="grid-template-columns:repeat(5,1fr);">
                       <div class="stat-box"><div class="n">1,286</div><div class="l">待实名总量</div></div>
+                      <div class="stat-box"><div class="n warn">305</div><div class="l">上一自然月实销确认至今未实名</div></div>
                       <div class="stat-box"><div class="n warn">412</div><div class="l">短信≥3次未办</div></div>
                       <div class="stat-box"><div class="n danger">87</div><div class="l">超7天未实名</div></div>
                       <div class="stat-box"><div class="n">63.4%</div><div class="l">整体实名率</div></div>
                     </div>
                     <table class="mini-table">
-                      <thead><tr><th>产业</th><th>待实名</th><th>短信≥3次</th><th>超7天</th><th>较昨日</th></tr></thead>
+                      <thead><tr><th>产业</th><th>待实名</th><th>上月实销至今未实名</th><th>短信≥3次</th><th>超7天</th><th>较昨日</th></tr></thead>
                       <tbody>
-                        <tr><td>燃油车</td><td>624</td><td>201</td><td>42</td><td style="color:var(--danger)">↑ 18</td></tr>
-                        <tr><td>新能源</td><td>398</td><td>132</td><td>28</td><td style="color:var(--success)">↓ 9</td></tr>
-                        <tr><td>环卫车</td><td>174</td><td>51</td><td>11</td><td style="color:var(--success)">↓ 4</td></tr>
-                        <tr><td>大客户</td><td>90</td><td>28</td><td>6</td><td style="color:var(--text3)">— 持平</td></tr>
+                        <tr><td>汽车</td><td>1,022</td><td>254</td><td>333</td><td>70</td><td style="color:var(--danger)">↑ 9</td></tr>
+                        <tr><td>环卫车</td><td>174</td><td>34</td><td>51</td><td>11</td><td style="color:var(--success)">↓ 4</td></tr>
+                        <tr><td>大客户</td><td>90</td><td>17</td><td>28</td><td>6</td><td style="color:var(--text3)">— 持平</td></tr>
                       </tbody>
                     </table>
                   </div>
                   <div class="push-card-foot">
-                    <span class="link-btn" onclick="sendQuick('查一下上周山东区域新能源没实名的')">查看我的产业明细 →</span>
+                    <span class="link-btn" onclick="sendQuick('查一下上周山东区域汽车没实名的')">查看我的产业明细 →</span>
                     <span class="link-btn" onclick="toast('已开始下载日报 Excel','ok')">下载完整报表</span>
                   </div>
                 </div>
@@ -498,16 +515,24 @@ button{cursor:pointer;border:none;background:none;}
             <div style="padding:6px 18px 18px;">
               <div class="form-row"><div class="lb">任务状态</div><div class="ct"><span class="switch"></span><b>已启用</b><div class="hint">关闭后不再推送日报</div></div></div>
               <div class="form-row"><div class="lb">推送时间</div><div class="ct"><div class="time-pick">每日 <input type="time" value="08:00"> 执行</div><div class="hint">基于企业微信应用消息推送，支持失败重试 3 次</div></div></div>
-              <div class="form-row"><div class="lb">推送对象</div><div class="ct"><div class="dept-tree">
-                <div class="d1">☑ 车联网运营中心（企业微信架构）</div>
-                <div class="d2">☑ 燃油产业管理员 — 王磊</div>
-                <div class="d2">☑ 新能源产业管理员 — 李娜</div>
-                <div class="d2">☑ 环卫产业管理员 — 张伟</div>
-                <div class="d2">☑ 大客户产业管理员 — 陈静</div>
-                <div class="d2">☑ 全产业管理员 — 梁庆美</div>
-              </div><div class="hint">按产业权限隔离：各产业管理员仅收到所属产业的待实名报表；全产业管理员可查看全量报表</div></div></div>
+              <div class="form-row"><div class="lb">推送对象</div><div class="ct"><div class="po-tree">
+                <!-- 1 汽车产业管理员（三级） -->
+                <div class="po-admin po-lv1"><input type="checkbox" checked>汽车产业管理员 — 陈为凯</div>
+                <!-- 1-1 分公司管理员 -->
+                <div class="po-admin po-lv2"><input type="checkbox">xx分公司管理员 — xx</div>
+                <!-- 1-2 区域管理员 -->
+                <div class="po-admin po-lv3"><input type="checkbox">xx区域管理员 — xx</div>
+
+                <!-- 2 环保产业管理员 -->
+                <div class="po-admin po-lv1"><input type="checkbox" checked>环保产业管理员 — 厉建来 <span class="po-scope">可选范围：环卫事业部及其下级架构</span></div>
+                <!-- 3 大客户产业管理员 -->
+                <div class="po-admin po-lv1"><input type="checkbox" checked>大客户产业管理员 — 王淑梅 <span class="po-scope">可选范围：大客户事业部及其下级架构</span></div>
+                <!-- 4 全产业管理员 -->
+                <div class="po-admin po-lv1"><input type="checkbox" checked>全产业管理员 — 梁庆美</div>
+              </div><div class="hint">汽车产业管理员 › xx分公司管理员 › xx区域管理员 三级缩进展示；环保、大客户产业管理员对应各自事业部，全产业管理员可查看全量</div></div></div>
               <div class="form-row"><div class="lb">报表内容</div><div class="ct">
                 <label class="chk"><input type="checkbox" checked> 待实名总量 / 实名率</label>　
+                <label class="chk"><input type="checkbox" checked> 上一自然月实销确认至今未实名</label>　
                 <label class="chk"><input type="checkbox" checked> 短信≥3次未办清单</label>　
                 <label class="chk"><input type="checkbox" checked> 超7天未实名清单</label>
                 <div class="hint">明细 Excel 随消息附上，点击"查看我的产业明细"直达机器人对话</div>
@@ -526,6 +551,7 @@ button{cursor:pointer;border:none;background:none;}
                 <span style="color:var(--text3);font-size:11px">推送时间 08:00:03</span>
                 <div style="margin:10px 0;padding:8px;background:#f7f8fa;border-radius:6px;">
                   待实名总量：<b style="color:var(--primary)">1,286</b><br>
+                  上一自然月实销确认至今未实名：<b style="color:var(--warning)">305</b><br>
                   短信≥3次未办：<b style="color:var(--warning)">412</b><br>
                   超7天未实名：<b style="color:var(--danger)">87</b><br>
                   整体实名率：<b>63.4%</b>
@@ -630,7 +656,7 @@ function switchConv(el,key){
   el.classList.add('active');
   chatBody.innerHTML=INITIAL_CHAT_HTML;
   let q='';
-  if(key==='sd')q='查一下上周山东区域新能源没实名的';
+  if(key==='sd')q='查一下上周山东区域汽车没实名的';
   if(key==='sms')q='环卫车里短信推了3次还没办的有哪些';
   if(key==='iccid')q='查一下 ICCID 898604293620C0000970 实名了没';
   if(q){bubble(q,true);rawMsg(key==='iccid'?singleCardHTML():resultCardHTML(q));}
@@ -669,7 +695,7 @@ function reply(q){
   if(/898604293620C0000970|实名了没|ICCID/.test(q)){rawMsg(singleCardHTML());return;}
   // 2. 导出
   if(/导出/.test(q)){
-    const what=/大客户/.test(q)?'大客户':(/环卫/.test(q)?'环卫':(/新能源/.test(q)?'新能源':'全部'));
+    const what=/大客户/.test(q)?'大客户':(/环卫/.test(q)?'环卫':(/汽车|新能源|燃油/.test(q)?'汽车':'全部'));
     bubble('📦 正在生成 <span class="hl">'+what+' · 本月待实名明细</span> Excel…<br>✅ 已生成（证件号码列脱敏）<br><span class="link-btn" onclick="toast(\'已开始下载\',\'ok\')">⬇ 点击下载 待实名明细_20261203.xlsx</span>');return;
   }
   // 3. 催办指令
@@ -684,18 +710,18 @@ function reply(q){
 }
 
 /* ---------- 卡片HTML ---------- */
-function filterTags(q){const t=[];if(/上周/.test(q))t.push('时间：上周');if(/本月/.test(q))t.push('时间：本月');if(/山东/.test(q))t.push('销售区域：山东');if(/新能源/.test(q))t.push('车辆类型：新能源');if(/环卫/.test(q))t.push('车辆类型：环卫');if(/大客户/.test(q))t.push('车辆类型：大客户');if(/燃油/.test(q))t.push('车辆类型：燃油');if(/没实名|未实名/.test(q))t.push('实名状态：未实名');if(/短信/.test(q)){const m=q.match(/(\d+)\s*次/);t.push('短信推送次数 ≥ '+(m?m[1]:3));}if(!t.length)t.push('实名状态：未实名');return t.map(x=>'<span class="ftag">'+x+'</span>').join('');}
+function filterTags(q){const t=[];if(/上周/.test(q))t.push('时间：上周');if(/本月/.test(q))t.push('时间：本月');if(/山东/.test(q))t.push('销售区域：山东');if(/汽车|新能源|燃油/.test(q))t.push('车辆类型：汽车');if(/环卫/.test(q))t.push('车辆类型：环卫');if(/大客户/.test(q))t.push('车辆类型：大客户');if(/没实名|未实名/.test(q))t.push('实名状态：未实名');if(/上月|实销确认/.test(q))t.push('上月实销确认至今未实名');if(/短信/.test(q)){const m=q.match(/(\d+)\s*次/);t.push('短信推送次数 ≥ '+(m?m[1]:3));}if(!t.length)t.push('实名状态：未实名');return t.map(x=>'<span class="ftag">'+x+'</span>').join('');}
 function resultCardHTML(q){
-  const rows=D.slice(0,4).map(d=>'<tr><td>'+d.vin+'</td><td>'+d.plate+'</td><td>'+d.iccid+'</td><td>'+d.model+'</td><td><span class="st no">'+d.auth+'</span></td><td>'+d.region+'</td><td>'+d.dealer+'</td><td>'+d.un+'</td><td>'+d.ph+'</td><td><span class="st warn">'+d.sms+' 次</span></td></tr>').join('');
+  const rows=D.slice(0,4).map((d,i)=>'<tr><td>'+d.vin+'</td><td>'+d.plate+'</td><td>'+d.iccid+'</td><td>'+d.model+'</td><td><span class="st no">'+d.auth+'</span></td><td>'+d.region+'</td><td>'+d.dealer+'</td><td>'+d.un+'</td><td>'+d.ph+'</td><td>'+(i<3?'是':'否')+'</td><td><span class="st warn">'+d.sms+' 次</span></td></tr>').join('');
   return '<div class="result-card"><div class="result-head"><div class="title">📋 待实名明细 <span class="cnt">4 条</span></div><div class="filter-tags">'+filterTags(q)+'</div></div>'+
-   '<div class="result-table-wrap"><table class="result-table"><thead><tr><th>VIN</th><th>车牌号</th><th>ICCID</th><th>车辆型号</th><th>实名状态</th><th>销售区域</th><th>经销商</th><th>用户姓名</th><th>用户手机号</th><th>短信次数</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+   '<div class="result-table-wrap"><table class="result-table"><thead><tr><th>VIN</th><th>车牌号</th><th>ICCID</th><th>车辆型号</th><th>实名状态</th><th>销售区域</th><th>经销商</th><th>用户姓名</th><th>用户手机号</th><th>上月实销至今未实名</th><th>短信次数</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
    '<div class="result-foot"><span class="tip">证件号码等敏感字段已脱敏 · 点击导出可获取完整明细</span>'+
    '<button class="urge-btn ghost" onclick="toast(\'已生成 Excel 下载链接\',\'ok\')">⬇ 导出</button>'+
    '<button class="urge-btn customer" onclick="confirmUrge(\'催办客户\',\'将向 4 位客户发送实名认证催办短信/企微消息\')">⚡ 催办客户</button>'+
    '<button class="urge-btn area" onclick="confirmUrge(\'催办区域\',\'将向山东区域产业管理员及经销商推送专项催办任务\')">📢 催办区域</button></div></div>';
 }
 function singleCardHTML(){
-  const kv=[['VIN','LS5A2ABE1M1002345'],['车牌号','鲁B·12F36'],['ICCID','898604293620C0000970'],['MSISDN','1440234567890'],['IMEI','867293041234567'],['实名状态','<span class="green">✅ 已实名</span>'],['车辆状态','已销售'],['实销登记编号','XS-2026-1128-00342'],['销售区域','山东'],['经销商名称','XX汽车山东分公司'],['销售渠道员工','李明'],['销售时间','2026-11-25 14:30'],['实销确认时间','2026-11-27 10:05'],['实名时间','2026-10-12 14:23'],['用户类型','个人'],['是否代办','否'],['用户姓名','张伟'],['用户手机号','138****5678'],['用户身份证号','<span class="mask">3702**********1234</span>'],['单位名称','—'],['单位证件号','—']];
+  const kv=[['VIN','LS5A2ABE1M1002345'],['车牌号','鲁B·12F36'],['ICCID','898604293620C0000970'],['MSISDN','1440234567890'],['IMEI','867293041234567'],['实名状态','<span class="green">✅ 已实名</span>'],['车辆状态','已销售'],['上月实销至今未实名','否'],['实销登记编号','XS-2026-1128-00342'],['销售区域','山东'],['经销商名称','XX汽车山东分公司'],['销售渠道员工','李明'],['销售时间','2026-11-25 14:30'],['实销确认时间','2026-11-27 10:05'],['实名时间','2026-10-12 14:23'],['用户类型','个人'],['是否代办','否'],['用户姓名','张伟'],['用户手机号','138****5678'],['用户身份证号','<span class="mask">3702**********1234</span>'],['单位名称','—'],['单位证件号','—']];
   return '<div class="card-detail"><div class="card-detail-head"><span class="badge-ok">✅ 已实名</span><span style="font-size:12px;color:var(--text2)">车辆状态：已销售 · 数据实时</span></div><div class="kv-grid">'+kv.map((x,i)=>'<div class="kv'+(i>=17?' full':'')+'"><span class="k">'+x[0]+'</span><span class="v">'+x[1]+'</span></div>').join('')+'</div><div class="card-detail-foot"><span>🔒 证件号已脱敏</span><span>查询时间 '+now()+'</span></div></div>';
 }
 function cancelCardHTML(){
@@ -706,6 +732,14 @@ function alertHTML(icon,title,content,cls){
 }
 
 /* ================= 通用交互 ================= */
+function togglePo(el,ev){
+  if(ev&&ev.target.tagName==='INPUT')return;
+  const kids=Array.from(el.children).find(c=>c.classList&&c.classList.contains('po-kids'));
+  if(!kids)return;
+  const willOpen=!el.classList.contains('open');
+  el.classList.toggle('open',willOpen);
+  kids.style.display=willOpen?'block':'none';
+}
 let toastTimer;
 function toast(msg,type){
   const t=document.getElementById('toast');t.textContent=(type==='ok'?'✓ ':type==='warn'?'⚠ ':'')+msg;t.className='toast show '+(type||'');
